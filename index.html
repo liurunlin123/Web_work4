@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>花间小铺｜鲜花绿植商城</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 店铺配色和排版，表盘与指针使用老师提供的 style.css */
+    :root { --green:#245d45; --ink:#203e31; --muted:#67796e; --line:#e2e8df; }
+    html { scroll-behavior:smooth; scroll-padding-top:20px }
+    body { background:#f8f9f4; color:var(--ink); font-family:Arial,"Microsoft YaHei",sans-serif }
+    .page { max-width:1196px; padding:0 30px 24px }
+    a { text-decoration:none; color:inherit }
+    button { font:inherit; color:inherit; border:0; background:none; padding:0; cursor:pointer }
+    .icon { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+    .topbar { height:82px; display:grid; grid-template-columns:1fr auto 1fr }
+    .brand,.cart-link,.hero-link,.buy,.filters,nav,h2,.price-row,.offer,.notice,.clock-title { display:flex; align-items:center }
+    .brand { gap:9px; color:var(--green); letter-spacing:2px; width:fit-content }
+    .brand small { color:#627b68; margin-top:2px; font:600 9px Arial; letter-spacing:2px }
+    nav { gap:44px; color:#536458; font-size:15px }
+    nav a { padding:9px 0; position:relative }
+    nav a:hover,nav .active { color:var(--green); font-weight:bold }
+    nav .active:after { content:""; position:absolute; bottom:0; height:3px; border-radius:4px; background:var(--green); left:20%; right:20% }
+    .cart-link { justify-self:end; gap:8px; font-size:14px; padding:10px 16px; background:#e4eee3; color:var(--green); font-weight:bold }
+    .cart-link:hover,.filters button:hover { background:#d8e7d7 }
+    #cartCount { background:var(--green); color:white; padding:0 5px; min-width:20px; line-height:20px; text-align:center; border-radius:20px; font-size:12px }
+    .hero { min-height:264px; background:#e1e9cc url(images/banner.webp) center 48% / cover; padding:34px 52px; border-radius:22px }
+    .eyebrow { display:flex; align-items:center; gap:12px; font-size:11px; letter-spacing:3px; color:#40604a; margin-bottom:12px }
+    .eyebrow:before { content:""; height:1px; width:32px; background:currentColor }
+    .hero h1 { font: bold clamp(33px,3.5vw,48px)/1.28 "STSong","SimSun",serif; letter-spacing:2px; color:#183f2c; margin:0 }
+    .hero-text { margin:9px 0 22px; font-size:15px; color:#425a45; letter-spacing:1px }
+    .hero-link { width:fit-content; gap:18px; padding:12px 23px; font-weight:bold; font-size:14px }
+    .hero-link,.buy,.checkout-btn { color:white; background:var(--green); transition:background .2s }
+    .hero-link:hover,.buy:hover,.checkout-btn:hover { background:#153e2d }
+    .shop { margin-top:28px; display:grid; grid-template-columns:minmax(0,1fr) 302px; gap:24px }
+    .goods-heading { align-items:center; margin:0 0 17px }
+    h2,.goods-heading h2 { gap:9px; font-size:21px; margin:0; letter-spacing:1px }
+    h2 .icon { color:var(--green); width:23px; height:23px }
+    .filters { gap:5px }
+    .filters button { font-size:14px; padding:7px 17px; border-radius:18px; color:#56695c }
+    .filters button[aria-pressed="true"] { background:var(--green); color:white }
+    .goods-grid { gap:16px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+    .goods-card,.panel { border:1px solid var(--line); box-shadow:0 4px 14px #2c422b06; border-radius:18px }
+    .goods-card { overflow:hidden; padding:0 }
+    .goods-picture { height:auto; aspect-ratio:1.03; border-radius:0; display:block }
+    .goods-picture img { display:block; object-position:50% 32%; transition:transform .4s }
+    .goods-card:hover img { transform:scale(1.035) }
+    .goods-picture i { top:13px; left:13px; font-size:12px; background:#fffdf4ed; padding:5px 11px; font-weight:bold; color:#35583f }
+    .details { padding:16px }
+    .goods-card h3 { margin:0; font-size:18px }
+    .goods-desc { color:var(--muted); margin:7px 0 17px; font-size:13px; line-height:1.6 }
+    .price-row { justify-content:space-between; gap:3px }
+    .goods-price { margin:0; color:#bb5038; font-size:24px }
+    .goods-price small { font-size:15px; margin-right:2px }
+    .buy { border-radius:24px; padding:10px 14px; gap:5px; font-size:13px; font-weight:bold }
+    .buy .icon { width:16px; height:16px; stroke-width:2 }
+    .clock-panel { background:#fff; padding:20px 22px; display:flex; flex-direction:column; justify-content:space-between }
+    .clock-title,.price-row,.offer { justify-content:space-between }
+    .clock-title h2,.rules h2 { font-size:18px }
+    .clock-title span { font-size:12px; color:var(--muted) }
+    .dial { zoom:.82; margin:10px auto 12px }
+    .clock { margin:0 }
+    .digital { font-size:26px; color:var(--green); font-variant-numeric:tabular-nums }
+    .date { color:var(--muted); font-size:13px; margin:3px 0 12px }
+    .offers { border-top:1px dashed #d6e0d4; padding-top:9px }
+    .offer { font-size:14px; padding:5px 0; gap:9px; color:#485b4b }
+    .offer .icon { width:18px; height:18px; color:#da8d28 }
+    .offer + .offer .icon { color:#7181aa }
+    .offer b { margin-left:auto; font-size:13px; color:#b04c34; background:#fff0e8; border-radius:6px; padding:3px 9px }
+    .time-rule { margin-top:8px; background:#eff5eb; padding:9px; font-size:13px; color:#3e6447 }
+    .time-rule.on { color:white; background:var(--green) }
+    .cart-items { font-size:14px; padding:14px 0; color:var(--muted) }
+    .cart-row p,.cart-row b,.cart-row input,.summary p,.summary b,.rules-grid p,.rules-grid b { font-size:14px }
+    .cart-row input { color:#9e462e }
+    .summary { padding:12px 18px }
+    .summary p,.rules-grid p { color:#546858 }
+    .summary .pay-total b { color:#bb5038 }
+    .checkout-btn { padding:13px }
+    .message { text-align:center; font-size:14px; margin:10px 0 0 }
+    .rules { margin:0; padding:22px }
+    .rules-grid { display:block }
+    .rules-grid div { background:transparent; padding:16px 0; border-bottom:1px dashed #d6e0d4; border-radius:0 }
+    .rules-grid div:last-child { border:0; padding-bottom:0 }
+    .rules-grid p { line-height:1.8 }
+    .footer { font-size:12px; color:var(--muted) }
+    .notice { position:fixed; z-index:10; bottom:24px; left:50%; transform:translateX(-50%); padding:14px 20px; background:#173f2e; color:white; border-radius:14px; gap:18px; font-size:14px; box-shadow:0 6px 20px #0002; white-space:nowrap }
+    .notice a { color:#deefb6; font-weight:bold }
+    [hidden] { display:none!important }
+    @media(max-width:1090px) {
+      .shop { grid-template-columns:minmax(0,1fr) 265px; gap:16px }
+      .details { padding:12px }
+      .goods-grid { gap:10px }
+      .buy { padding:9px 10px }
+      .clock-panel { padding:15px }
+      .dial { zoom:.69 }
+      .page { padding:0 18px 20px }
+      .hero { padding-left:35px; min-height:245px }
+    }
+    @media(max-width:940px) {
+      .shop { grid-template-columns:repeat(2,minmax(0,1fr)) }
+      #goodsArea,.rules { grid-column:1/-1 }
+      nav { gap:22px }
+      .hero { background-position:35% center }
+      .hero-text { font-size:13px; letter-spacing:0 }
+      .clock-panel { padding:18px 24px }
+      .rules-grid { display:grid; grid-template-columns:repeat(3,1fr) }
+      .rules-grid div { border:0; padding-bottom:0 }
+    }
+    @media(max-width:730px) {
+      .topbar { height:70px; display:flex; justify-content:space-between }
+      nav { display:none }
+      .shop { display:flex; flex-direction:column; margin-top:20px }
+      .hero { padding:26px 22px; min-height:212px; background-image:linear-gradient(90deg,#e6ecd6ed, #e6ecd685 45%,transparent 76%),url(images/banner.webp); background-position:29% center }
+      .hero h1 { font-size:clamp(24px,7.5vw,30px) }
+      .eyebrow { font-size:10px; gap:7px; letter-spacing:2px }
+      .eyebrow:before { width:18px }
+      .hero-text { margin-bottom:14px }
+      .hero-text span { display:block }
+      .hero-link { padding:10px 16px }
+      .rules-grid { display:block }
+      .goods-heading { flex-direction:row; margin-bottom:12px }
+      .filters button { padding:6px 10px; font-size:13px }
+      .goods-grid { grid-template-columns:1fr }
+      .goods-card { display:grid; grid-template-columns:36% 1fr }
+      .goods-picture { height:100%; aspect-ratio:auto; min-height:142px }
+      .goods-picture i { top:6px; left:6px; font-size:10px; padding:3px 7px }
+      .goods-card h3,.goods-heading h2 { font-size:17px }
+      .goods-desc { margin:6px 0 12px; font-size:12px }
+      .details { display:flex; flex-direction:column; justify-content:center }
+      .goods-price { font-size:21px }
+      .clock-panel { display:grid; grid-template-columns:40% 1fr; gap:10px; padding:15px }
+      .clock-title,.time-rule { grid-column:1/-1; margin:0 }
+      .clock-title { padding-bottom:6px }
+      .dial { grid-row:2/4; align-self:center; zoom:.56; margin:auto }
+      .offers { padding-top:4px }
+      .date { margin:2px 0 }
+      .digital { font-size:22px }
+      .offer { font-size:13px; gap:4px; padding:3px 0 }
+      .offer b { padding:3px 5px; font-size:12px }
+      .page { padding:0 12px 18px }
+      .notice { font-size:13px; gap:10px; padding:13px }
+    }
+    @media(max-width:380px) {
+      .buy .icon,.offer .icon { display:none }
+      .dial { zoom:.46 }
+      .brand { font-size:19px; gap:5px }
+      .cart-link { gap:5px; padding:9px }
+      .filters { gap:0 }
+      .filters button { padding:6px 7px }
+      .details { padding:8px }
+      .cart-row { gap:4px }
+    }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto } .goods-picture img { transition:none } }
+  </style>
+</head>
+<body id="home">
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="basket" viewBox="0 0 24 24">
+      <path d="M2 4h3l2.4 11.3a2 2 0 0 0 2 1.6H18a2 2 0 0 0 2-1.6L22 7H6"/>
+      <circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/>
+    </symbol>
+    <symbol id="leaf" viewBox="0 0 24 24">
+      <path d="M3 21Q8 13 16 9M7 17C1 6 13 5 21 3c0 11-4 18-14 14Z"/>
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  </svg>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#home">
+        <svg width="40" height="46" viewBox="0 0 40 46" aria-hidden="true">
+          <path d="M20 42V20" stroke="#245d45" stroke-width="2.5"/>
+          <path d="M21 44Q2 43 1 24Q16 25 21 44M20 41Q20 24 39 21Q37 38 20 41" fill="#327052"/>
+          <path d="M11 12Q13 5 20 1Q27 5 29 12" fill="#f3998d"/>
+          <path d="M7 6Q27 9 29 21Q5 28 7 6" fill="#ee786c"/>
+          <path d="M33 6Q34 28 12 22Q16 10 33 6" fill="#d95953"/>
+        </svg>
+        <span id="brandName">花间小铺<small>BLOOM &amp; LEAF</small></span>
+      </a>
+      <nav aria-label="主导航">
+        <a class="active" href="#home">首页</a>
+        <a href="#goodsArea">精选花植</a>
+        <a href="#rules">优惠规则</a>
+      </nav>
+      <a class="cart-link" href="#cartArea"><svg class="icon"><use href="#basket"/></svg>购物车 <b id="cartCount">0</b></a>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">FLOWERS &amp; PLANTS</p>
+          <h1>把春天带回家</h1>
+          <p class="hero-text">一束鲜花，一抹新绿，<span>点亮日常生活。</span></p>
+          <a class="hero-link" href="#goodsArea">立即选购
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </section>
+      <div class="shop">
+        <section id="goodsArea">
+          <div class="goods-heading">
+            <h2><svg class="icon"><use href="#leaf"/></svg>精选花植</h2>
+            <div class="filters" role="group" aria-label="按分类筛选">
+              <button aria-pressed="true">全部</button>
+              <button aria-pressed="false">鲜花</button>
+              <button aria-pressed="false">绿植</button>
+            </div>
+          </div>
+          <div class="goods-grid" id="goodsList"></div>
+        </section>
+
+        <section class="panel clock-panel">
+          <div class="clock-title">
+            <h2><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg>花店时钟</h2>
+            <span>本地时间</span>
+          </div>
+          <div class="dial" aria-hidden="true">
+            <div class="clock">
+              <i class="num n12">12</i><i class="num n1">1</i><i class="num n2">2</i><i class="num n3">3</i>
+              <i class="num n4">4</i><i class="num n5">5</i><i class="num n6">6</i><i class="num n7">7</i>
+              <i class="num n8">8</i><i class="num n9">9</i><i class="num n10">10</i><i class="num n11">11</i>
+              <i class="hand hour" id="hourHand"></i><i class="hand minute" id="minuteHand"></i>
+              <i class="hand second" id="secondHand"></i><i class="pin"></i>
+            </div>
+          </div>
+          <div>
+            <div class="digital" id="digitalTime"></div>
+            <div class="date" id="dateText"></div>
+          </div>
+          <div class="offers">
+            <div class="offer">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+              09:00 – 11:00 <b>减 6 元</b>
+            </div>
+            <div class="offer">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+              18:00 – 20:00 <b>减 4 元</b>
+            </div>
+          </div>
+          <div class="time-rule" id="timeRule"></div>
+        </section>
+
+        <section class="panel order-panel" id="cartArea">
+          <h2><svg class="icon"><use href="#basket"/></svg>我的购物车</h2>
+          <div class="cart-items" id="cartItems"></div>
+          <div class="summary">
+            <div><p>商品总额</p><b id="goodsTotal"></b></div>
+            <div><p>配送费用</p><b id="deliveryFee"></b></div>
+            <div><p>金额优惠</p><b id="amountDiscount"></b></div>
+            <div><p>时间优惠</p><b id="timeDiscount"></b></div>
+            <div class="pay-total"><p>最终应付</p><b id="finalTotal"></b></div>
+          </div>
+          <button class="checkout-btn" onclick="checkout()">确认结算</button>
+          <p class="message" id="checkoutMessage" role="status"></p>
+        </section>
+        <section class="rules panel" id="rules">
+          <h2><svg class="icon" viewBox="0 0 24 24"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4Z M15 8v1m0 2.5v1m0 2.5v1"/></svg>优惠规则</h2>
+          <div class="rules-grid">
+            <div><b>商品总额与配送</b>
+              <p>不足 59 元，按原价免配送费。<br>满 59 元、不足 99 元，配送费 6 元。<br>满 99 元，立减 10 元并免配送费。</p>
+            </div>
+            <div><b>每日限时优惠</b><p>09:00 至 11:00 减 6 元<br>18:00 至 20:00 减 4 元</p></div>
+            <div><b>优惠可叠加</b><p>时段优惠以结算时的本地时间为准，每笔订单享受一次。</p></div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="footer">花间小铺 · 鲜花绿植商城　仅供课堂模拟，不涉及真实支付</footer>
+  </div>
+  <div class="notice" id="notice" role="status" hidden><span id="added"></span><a href="#cartArea">查看购物车 →</a></div>
+  <script>
+    // 学号末位 2，鲜花绿植商城。数组下标对应购物车中的数量。
+    var goods = [
+      {name:"粉色郁金香", price:59, type:"鲜花", image:"tulips", desc:"柔粉色花束，适合送给心上人"},
+      {name:"向日葵花束", price:40, type:"鲜花", image:"sunflowers", desc:"三枝向日葵，搭配白色小花"},
+      {name:"龟背竹盆栽", price:29, type:"绿植", image:"monstera", desc:"搭配白色陶盆，适合散射光处"}
+    ];
+    var cart = [0, 0, 0];
+    var goodsTotal = 0;
+    var count = 0;
+    var noticeTimer;
+
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function showGoods() {
+      var html = "";
+      for (var i = 0; i < goods.length; i++) {
+        var item = goods[i];
+        html += `<article class="goods-card">
+          <div class="goods-picture">
+            <img src="images/${item.image}.webp" alt="${item.name}">
+            <i>${item.type}</i>
+          </div>
+          <div class="details">
+            <h3>${item.name}</h3>
+            <p class="goods-desc">${item.desc}</p>
+            <div class="price-row">
+              <div class="goods-price"><small>¥</small>${item.price}</div>
+              <button class="buy" onclick="addToCart(${i})" aria-label="将${item.name}加入购物车">
+                <svg class="icon"><use href="#plus"/></svg>加入购物车
+              </button>
+            </div>
+          </div>
+        </article>`;
+      }
+      byId("goodsList").innerHTML = html;
+    }
+
+    // 切换分类只隐藏无关商品，保留购物车中的数量。
+    var filters = document.querySelectorAll(".filters button");
+    for (var button of filters) {
+      button.onclick = function () {
+        var type = this.textContent;
+        for (var btn of filters) {
+          btn.setAttribute("aria-pressed", btn === this);
+        }
+        var cards = document.querySelectorAll(".goods-card");
+        for (var i = 0; i < goods.length; i++) {
+          cards[i].hidden = type !== "全部" && goods[i].type !== type;
+        }
+      };
+    }
+
+    function addToCart(index) {
+      cart[index]++;
+      showCart();
+      byId("added").textContent = "已加入 " + goods[index].name + " × 1";
+      byId("notice").hidden = false;
+      clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(function () { byId("notice").hidden = true; }, 2500);
+    }
+
+    function removeItem(index) {
+      if (cart[index] > 0) cart[index]--;
+      showCart();
+    }
+
+    function money(value) {
+      return "¥" + value.toFixed(2);
+    }
+
+    function showCart() {
+      count = 0;
+      goodsTotal = 0;
+      var html = "";
+      for (var i = 0; i < cart.length; i++) {
+        if (cart[i] > 0) {
+          var subtotal = goods[i].price * cart[i];
+          count += cart[i];
+          goodsTotal += subtotal;
+          html += `<div class="cart-row">
+            <p>${goods[i].name} × ${cart[i]}</p>
+            <b>${money(subtotal)}</b>
+            <input type="button" value="移除1件" onclick="removeItem(${i})">
+          </div>`;
+        }
+      }
+      byId("cartItems").innerHTML = count ? html : "购物车还是空的，去挑一束花吧。";
+      byId("cartCount").textContent = count;
+      byId("goodsTotal").textContent = money(goodsTotal);
+      byId("checkoutMessage").textContent = "";
+      byId("notice").hidden = true;
+      showTime();
+    }
+
+    // 换算成当天经过的分钟数，含起点，不含结束时刻。
+    function getTimeDiscount(minutes) {
+      if (minutes >= 9 * 60 && minutes < 11 * 60) {
+        return 6;
+      } else if (minutes >= 18 * 60 && minutes < 20 * 60) {
+        return 4;
+      }
+      return 0;
+    }
+
+    function calculateOrder(price, timeOff) {
+      var delivery = 0;
+      var amountOff = 0;
+      if (price >= 99) {
+        amountOff = 10;
+      } else if (price >= 59) {
+        delivery = 6;
+      }
+      if (price === 0) timeOff = 0;
+      var finalPrice = price + delivery - amountOff - timeOff;
+      byId("deliveryFee").textContent = money(delivery);
+      byId("amountDiscount").textContent = "-" + money(amountOff);
+      byId("timeDiscount").textContent = "-" + money(timeOff);
+      byId("finalTotal").textContent = money(finalPrice);
+      return finalPrice;
+    }
+
+    function checkout() {
+      byId("notice").hidden = true;
+      if (count === 0) {
+        byId("checkoutMessage").textContent = "购物车为空，请先选择商品。";
+      } else {
+        var total = showTime();
+        byId("checkoutMessage").textContent = "模拟订单已生成，共 " + count + " 件，应付 " + money(total) + "。";
+      }
+    }
+
+    function twoDigits(number) {
+      return String(number).padStart(2, "0");
+    }
+
+    function showTime() {
+      var now = new Date();
+      var hour = now.getHours();
+      var minute = now.getMinutes();
+      var second = now.getSeconds();
+      byId("digitalTime").textContent = twoDigits(hour) + ":" + twoDigits(minute) + ":" + twoDigits(second);
+      byId("dateText").textContent = now.getFullYear() + "年" + (now.getMonth()+1) + "月" + now.getDate() + "日 星期" + "日一二三四五六"[now.getDay()];
+
+      // 秒针每秒走 6 度，分针和时针也随时间逐步前进。
+      var hourAngle = (hour % 12) * 30 + minute * 0.5 + second / 120;
+      var minuteAngle = minute * 6 + second * 0.1;
+      var secondAngle = second * 6;
+      byId("hourHand").style.transform = "translateX(-50%) rotate(" + hourAngle + "deg)";
+      byId("minuteHand").style.transform = "translateX(-50%) rotate(" + minuteAngle + "deg)";
+      byId("secondHand").style.transform = "translateX(-50%) rotate(" + secondAngle + "deg)";
+
+      var timeOff = getTimeDiscount(hour * 60 + minute);
+      byId("timeRule").classList.toggle("on", timeOff > 0);
+      if (timeOff > 0) {
+        byId("timeRule").textContent = "限时优惠中，下单立减 " + timeOff + " 元";
+      } else {
+        var next = hour < 9 ? "今天 09:00" : hour < 18 ? "今天 18:00" : "明天 09:00";
+        byId("timeRule").textContent = "下一场优惠 · " + next;
+      }
+      return calculateOrder(goodsTotal, timeOff);
+    }
+
+    function updateNav() {
+      var hash = location.hash || "#home";
+      for (var link of document.querySelectorAll("nav a")) {
+        link.classList.toggle("active", link.hash === hash);
+      }
+      byId("notice").hidden = true;
+    }
+    window.addEventListener("hashchange", updateNav);
+    updateNav();
+    showGoods();
+    showCart();
+    setInterval(showTime, 1000);
+  </script>
+</body>
+</html>
